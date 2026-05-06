@@ -1,15 +1,10 @@
-# database.pp
-
 define percona::database (
-  $ensure
+  Enum['present','absent'] $ensure = 'present',
 ) {
-
   require percona::params
 
-  if $::mysql_uptime != 0 {
-    mysql_database { $name:
-      ensure  => $ensure,
-      require => File[$::percona::params::config],
-    }
+  mysql_database { $name:
+    ensure  => $ensure,
+    require => File[$percona::params::config],
   }
 }

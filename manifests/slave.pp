@@ -1,38 +1,41 @@
-# slave.pp
+# Define: percona::slave
 #
+# Configures a MySQL replication replica.
+# Uses CHANGE REPLICATION SOURCE TO (MySQL 8.0+ syntax).
 #
-# == Definition: mysql::slave
-#
-# A basic helper used to create a slave, and a user.
-#
-# Example usage:
-#  percona::slave { "whatever":
-#    masterhost     => 'hostip',
-#    masterlog      => "masterlog",
-#    masteruser     => "Replication user",
-#}
-#
-# Available parameters:
+# Example:
+#   percona::slave { 'replica':
+#     masterhost     => '10.0.0.1',
+#     masteruser     => 'repl',
+#     masterpassword => 'secret',
+#   }
 #
 define percona::slave (
-  $ensure         = 'present',
-  $masterhost     = hiera('master_all'),
-  $masteruser     = hiera('master_user'),
-  $masterpassword = hiera('masterpassword')
+  Enum['present','absent'] $ensure         = 'present',
+  Optional[String]         $masterhost     = undef,
+  Optional[String]         $masteruser     = undef,
+  Optional[String]         $masterpassword = undef,
+  Optional[String]         $masterlog      = undef,
+  Optional[Integer]        $masterlogpos   = undef,
 ) {
+  require percona::params
 
-  if $masterhost == 'none' {
-
-  }
-  else{
-    exec { 'replication-user':
-      command => template('percona/commands/repli-user-command.erb'),
-      unless  => template('percona/commands/repli-user-unless.erb'),
-    }
-    exec { 'slave-setup':
-      command => template('percona/commands/slave-setup-command.erb'),
-      unless  => template('percona/commands/slave-setup-unless.erb'),
+  if $masterhost and $masterhost != 'none' {
+    $source_log_clause = $masterlog ? {
+      undef   => '',
+      default => ", SOURCE_LOG_FILE='${masterlog}', SOURCE_LOG_POS=${masterlogpos}",
     }
 
+    exec { "percona::slave::${name}":
+      command => "mysql --defaults-file=${percona::params::config} -e \
+\"CHANGE REPLICATION SOURCE TO \
+SOURCE_HOST='${masterhost}', \
+SOURCE_USER='${masteruser}', \
+SOURCE_PASSWORD='${masterpassword}'${source_log_clause}; \
+START REPLICA;\"",
+      unless  => "mysql --defaults-file=${percona::params::config} -NBe \
+\"SHOW REPLICA STATUS\\G\" | grep -q 'Replica_IO_Running: Yes'",
+      require => Class['percona::service'],
+    }
   }
 }

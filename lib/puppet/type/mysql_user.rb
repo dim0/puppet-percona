@@ -1,14 +1,15 @@
-# This has to be a separate type to enable collecting
 Puppet::Type.newtype(:mysql_user) do
-  @doc = "Manage a database user."
+  @doc = 'Manage a MySQL/Percona database user.'
+
   ensurable
+
   newparam(:name) do
-    desc "The name of the user. This uses the 'username@hostname' form."
+    desc "The user in 'username@hostname' form."
 
     validate do |value|
-      if value.split('@').first.size > 16
-        raise ArgumentError,
-              "MySQL usernames are limited to a maximum of 16 characters"
+      # MySQL 5.7.8+ raised the username limit from 16 to 32 characters
+      if value.split('@').first.size > 32
+        raise ArgumentError, 'MySQL usernames are limited to 32 characters'
       else
         super
       end
@@ -16,7 +17,6 @@ Puppet::Type.newtype(:mysql_user) do
   end
 
   newproperty(:password_hash) do
-    desc "The password hash of the user. Use mysql_password() for creating such a hash."
+    desc 'The password hash. Generate with the mysql_password() function.'
   end
 end
-

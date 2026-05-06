@@ -1,6 +1,6 @@
 define percona::conf (
-  $content,
-  $ensure = present
+  String           $content,
+  Enum['present','absent'] $ensure = 'present',
 ) {
   file { "${percona::params::confdir}/conf.d/${name}.cnf":
     ensure  => $ensure,

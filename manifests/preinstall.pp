@@ -1,44 +1,42 @@
-# = Class: percona::preinstall
+# Class: percona::preinstall
 #
+# Configures the Percona package repository before installation.
+# Debian/Ubuntu: adds apt source + GPG key via puppetlabs/apt.
+# RedHat family:  installs the percona-release RPM which manages repo config.
 #
 class percona::preinstall {
-
   require percona::params
-  $client = $::percona::params::client
-  $server = $::percona::params::server
 
-
-  if $client {
-  }
-
-  if $server {
-  }
-
-  case $::operatingsystem {
-    /(?i:debian|ubuntu)/: {
-      apt::key { 'CD2EFD2A':
-        ensure => present,
-        notify => Exec['apt-get update'],
+  case $facts['os']['family'] {
+    'Debian': {
+      # Percona's current apt signing key (4D1BB29D63D98E422B2113B19334A25F8507EFA5)
+      apt::key { 'percona':
+        id     => '4D1BB29D63D98E422B2113B19334A25F8507EFA5',
+        server => 'keyserver.ubuntu.com',
       }
 
-      apt::sources_list { 'percona':
-        ensure  => present,
-        source  => false,
-        content => template ('percona/sources.list.erb'),
-        notify  => Exec['apt-get update'];
+      apt::source { 'percona':
+        location => 'https://repo.percona.com/apt',
+        release  => $facts['os']['distro']['codename'],
+        repos    => 'main',
+        require  => Apt::Key['percona'],
+        notify   => Class['apt::update'],
       }
 
-      exec { 'apt-get update':
-        command     => 'apt-get update',
-        refreshonly => true;
-      }
+      class { 'apt::update': }
     }
 
-    /(?i:redhat|centos)/: {
+    'RedHat': {
+      # percona-release configures all Percona repos and GPG keys
+      package { 'percona-release':
+        ensure   => 'installed',
+        source   => 'https://repo.percona.com/yum/percona-release-latest.noarch.rpm',
+        provider => 'rpm',
+      }
     }
 
     default: {
-      fail 'Operating system not supported yet.'
+      fail("Operating system family '${facts['os']['family']}' is not supported.")
     }
   }
 }

@@ -1,144 +1,110 @@
-require "#{File.join(File.dirname(__FILE__),'..','spec_helper.rb')}"
+require "#{File.join(File.dirname(__FILE__), '..', 'spec_helper.rb')}"
+
+DEBIAN_FACTS = {
+  os: {
+    name:   'Debian',
+    family: 'Debian',
+    distro: { codename: 'bookworm' },
+  },
+  kernel: 'Linux',
+}.freeze
+
+CENTOS_FACTS = {
+  os: {
+    name:   'CentOS',
+    family: 'RedHat',
+  },
+  kernel: 'Linux',
+}.freeze
 
 describe 'percona' do
-  describe "[Debian] percona class w/o parameters" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'Debian', :kernel => 'Linux'} }
+  describe '[Debian] percona class w/o parameters' do
+    let(:node)  { 'percona' }
+    let(:facts) { DEBIAN_FACTS }
 
-    it { should create_class("percona") }
-    it { should include_class('percona::params') }
-    it { should include_class('percona::preinstall') }
-    it { should include_class('percona::install') }
-    it { should include_class('percona::config') }
-    it { should include_class('percona::config::client') }
-    it { should include_class('percona::service') }
+    it { is_expected.to contain_class('percona') }
+    it { is_expected.to contain_class('percona::params') }
+    it { is_expected.to contain_class('percona::preinstall') }
+    it { is_expected.to contain_class('percona::install') }
+    it { is_expected.to contain_class('percona::config') }
+    it { is_expected.to contain_class('percona::config::client') }
+    it { is_expected.to contain_class('percona::service') }
   end
 
-  describe "[CentOS] percona class w/o parameters" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'CentOS', :kernel => 'Linux'} }
+  describe '[CentOS] percona class w/o parameters' do
+    let(:node)  { 'percona' }
+    let(:facts) { CENTOS_FACTS }
 
-    it { should create_class("percona") }
-    it { should include_class('percona::params') }
-    it { should include_class('percona::preinstall') }
-    it { should include_class('percona::install') }
-    it { should include_class('percona::config') }
-    it { should include_class('percona::config::client') }
-    it { should include_class('percona::service') }
+    it { is_expected.to contain_class('percona') }
+    it { is_expected.to contain_class('percona::params') }
+    it { is_expected.to contain_class('percona::preinstall') }
+    it { is_expected.to contain_class('percona::install') }
+    it { is_expected.to contain_class('percona::config') }
+    it { is_expected.to contain_class('percona::config::client') }
+    it { is_expected.to contain_class('percona::service') }
   end
 
-  describe "[Debian] percona class with parameters, server true, no version specified" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'Debian', :kernel => 'Linux'} }
-    let(:params) { {:client => 'true', :server => 'true' } }
+  describe '[Debian] percona 8.0 with client and server' do
+    let(:node)   { 'percona' }
+    let(:facts)  { DEBIAN_FACTS }
+    let(:params) { { client: true, server: true } }
 
-    it { should create_class("percona") }
-    it { should include_class('percona::config::client') }
-    it { should include_class('percona::config::server') }
+    it { is_expected.to contain_class('percona::config::client') }
+    it { is_expected.to contain_class('percona::config::server') }
 
-    it { should contain_package('percona-toolkit').with_ensure('present') }
-    it { should contain_package('percona-server-client-5.5').with_ensure('present') }
-    it { should contain_package('percona-server-server-5.5').with_ensure('present') }
-
+    it { is_expected.to contain_package('percona-toolkit').with_ensure('installed') }
+    it { is_expected.to contain_package('percona-server-client').with_ensure('installed') }
+    it { is_expected.to contain_package('percona-server-server').with_ensure('installed') }
   end
 
-  describe "[CentOS] percona class with parameters, server true, no version specified" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'CentOS', :kernel => 'Linux'} }
-    let(:params) { {:client => 'true', :server => 'true' } }
+  describe '[CentOS] percona 8.0 with client and server' do
+    let(:node)   { 'percona' }
+    let(:facts)  { CENTOS_FACTS }
+    let(:params) { { client: true, server: true } }
 
-    it { should create_class("percona") }
-    it { should include_class('percona::config::client') }
-    it { should include_class('percona::config::server') }
+    it { is_expected.to contain_class('percona::config::client') }
+    it { is_expected.to contain_class('percona::config::server') }
 
-    it { should contain_package('percona-toolkit').with_ensure('present') }
-    it { should contain_package('Percona-Server-client-55').with_ensure('present') }
-    it { should contain_package('Percona-Server-server-55').with_ensure('present') }
+    it { is_expected.to contain_package('percona-toolkit').with_ensure('installed') }
+    it { is_expected.to contain_package('percona-server-client').with_ensure('installed') }
+    it { is_expected.to contain_package('percona-server-server').with_ensure('installed') }
   end
 
-  describe "[Debian] percona class with parameters, server true, version 5.1" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'Debian', :kernel => 'Linux'} }
-    let(:params) { {:client => 'true', :server => 'true', :percona_version => '5.1' } }
+  describe '[Debian] percona 5.7 (legacy) with client and server' do
+    let(:node)   { 'percona' }
+    let(:facts)  { DEBIAN_FACTS }
+    let(:params) { { client: true, server: true, percona_version: '5.7' } }
 
-    it { should create_class("percona") }
-    it { should include_class('percona::config::client') }
-    it { should include_class('percona::config::server') }
-
-    it { should contain_package('percona-toolkit').with_ensure('present') }
-    it { should contain_package('percona-server-client-5.1').with_ensure('present') }
-    it { should contain_package('percona-server-server-5.1').with_ensure('present') }
-
+    it { is_expected.to contain_package('percona-toolkit').with_ensure('installed') }
+    it { is_expected.to contain_package('percona-server-client-5.7').with_ensure('installed') }
+    it { is_expected.to contain_package('percona-server-server-5.7').with_ensure('installed') }
   end
 
-  describe "[CentOS] percona class with parameters, server true, version 5.1" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'CentOS', :kernel => 'Linux'} }
-    let(:params) { {:client => 'true', :server => 'true', :percona_version => '5.1' } }
+  describe '[CentOS] percona 5.7 (legacy) with client and server' do
+    let(:node)   { 'percona' }
+    let(:facts)  { CENTOS_FACTS }
+    let(:params) { { client: true, server: true, percona_version: '5.7' } }
 
-    it { should create_class("percona") }
-    it { should include_class('percona::config::client') }
-    it { should include_class('percona::config::server') }
-
-    it { should contain_package('percona-toolkit').with_ensure('present') }
-    it { should contain_package('Percona-Server-client-51').with_ensure('present') }
-    it { should contain_package('Percona-Server-server-51').with_ensure('present') }
+    it { is_expected.to contain_package('percona-toolkit').with_ensure('installed') }
+    it { is_expected.to contain_package('Percona-Server-client-57').with_ensure('installed') }
+    it { is_expected.to contain_package('Percona-Server-server-57').with_ensure('installed') }
   end
 
-  describe "[Debian] percona class with parameters, server true, version 5.5" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'Debian', :kernel => 'Linux'} }
-    let(:params) { {:client => 'true', :server => 'true', :percona_version => '5.5' } }
+  describe '[Debian] percona client only' do
+    let(:node)   { 'percona' }
+    let(:facts)  { DEBIAN_FACTS }
+    let(:params) { { client: true, server: false } }
 
-    it { should create_class("percona") }
-    it { should include_class('percona::config::client') }
-    it { should include_class('percona::config::server') }
-
-    it { should contain_package('percona-toolkit').with_ensure('present') }
-    it { should contain_package('percona-server-client-5.5').with_ensure('present') }
-    it { should contain_package('percona-server-server-5.5').with_ensure('present') }
-
+    it { is_expected.to contain_class('percona::config::client') }
+    it { is_expected.not_to contain_package('percona-server-server') }
   end
 
-  describe "[CentOS] percona class with parameters, server true, version 5.5" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'CentOS', :kernel => 'Linux'} }
-    let(:params) { {:client => 'true', :server => 'true', :percona_version => '5.5' } }
+  describe '[CentOS] percona client only' do
+    let(:node)   { 'percona' }
+    let(:facts)  { CENTOS_FACTS }
+    let(:params) { { client: true, server: false } }
 
-    it { should create_class("percona") }
-    it { should include_class('percona::config::client') }
-    it { should include_class('percona::config::server') }
-
-    it { should contain_package('percona-toolkit').with_ensure('present') }
-    it { should contain_package('Percona-Server-client-55').with_ensure('present') }
-    it { should contain_package('Percona-Server-server-55').with_ensure('present') }
-  end
-
-  describe "[Debian] percona class with parameters, server false" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'Debian', :kernel => 'Linux'} }
-    let(:params) { {:client => 'true', :server => 'false' } }
-
-    it { should create_class("percona") }
-    it { should include_class('percona::config::client') }
-  end
-
-  describe "[CentOS] percona class with parameters, server false" do
-    let(:title) { 'percona' }
-    let(:node) { 'percona' }
-    let(:facts) { {:operatingsystem => 'CentOS', :kernel => 'Linux'} }
-    let(:params) { {:client => 'true', :server => 'false' } }
-
-    it { should create_class("percona") }
-    it { should include_class('percona::config::client') }
+    it { is_expected.to contain_class('percona::config::client') }
+    it { is_expected.not_to contain_package('percona-server-server') }
   end
 end

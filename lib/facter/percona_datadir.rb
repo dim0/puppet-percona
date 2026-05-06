@@ -1,18 +1,19 @@
-# percona_datadir.rb
-Facter.add("percona_datadir") do
+Facter.add('percona_datadir', type: :simple) do
   setcode do
-    %x{
-      if [ $(which xtrabackup &>/dev/null; echo $?) -eq 0 ];
-      then
-        if [ $(xtrabackup | grep datadir | tail -1 | awk {'print $2'} | grep -vi error &>/dev/null) ];
-        then
-          echo 'error: datadir not found'
-        else
-          xtrabackup | grep datadir | tail -1 | awk {'print $2'}
-        fi
+    xtrabackup = Facter::Core::Execution.which('xtrabackup')
+    if xtrabackup
+      output = Facter::Core::Execution.execute(
+        "#{xtrabackup} --print-defaults 2>/dev/null",
+        on_fail: nil,
+      )
+      if output
+        match = output.match(/^\s*datadir\s*=\s*(.+)$/)
+        match ? match[1].strip : 'error: datadir not found'
       else
-        echo 'error: xtrabackup is not installed'
-      fi
-    }.chomp
+        'error: datadir not found'
+      end
+    else
+      'error: xtrabackup is not installed'
+    end
   end
 end

@@ -1,23 +1,13 @@
-# = Class: percona::config::client
-#
-#
-#
-# == Todo:
-#
-# * Document what this class does.
+# Class: percona::config::client
 #
 class percona::config::client {
   require percona::params
-  $client  = $::percona::params::client
-  $user    = $::percona::params::user
-  $group   = $::percona::params::group
-  $service = $::percona::params::service
 
-  if $client {
+  if $percona::params::client {
     File {
-      owner   => $user,
-      group   => $group,
-      notify  => Service[$service],
+      owner   => $percona::params::user,
+      group   => $percona::params::group,
+      notify  => Service[$percona::params::service],
       require => Class['percona::install'],
     }
   }

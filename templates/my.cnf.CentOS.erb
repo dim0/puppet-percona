@@ -1,21 +1,28 @@
-#
-# Managed by Puppet.
-#
+# Managed by Puppet. Local changes will be overwritten.
+# Percona Server for MySQL 8.0+
 
 [mysqld]
-datadir=<%= scope.lookupvar('percona::params::datadir') %>
-socket=<%= scope.lookupvar('percona::params::socket') %>
-user=<%= scope.lookupvar('percona::params::user') %>
-innodb_file_per_table
+datadir  = <%= @datadir %>
+socket   = <%= @socket %>
+user     = <%= @user %>
+log_error = <%= @errorlog %>
+pid-file  = <%= @pidfile %>
+
+innodb_file_per_table = ON
+innodb_buffer_pool_size = <%= @mysqlbufferpool %>
 
 # Disabling symbolic-links is recommended to prevent assorted security risks
-symbolic-links=0
+symbolic-links = 0
 
-[mysqld_safe]
-log-error=<%= scope.lookupvar('percona::params::errorlog') %>
-pid-file=<%= scope.lookupvar('percona::params::pidfile') %>
+# Security
+local_infile = 0
 
+# Binary logging / replication
+# server-id = 1
+# log_bin   = /var/log/mysql/mysql-bin.log
+expire_logs_days = 10
+max_binlog_size  = 100M
 
 [xtrabackup]
-datadir=<%= scope.lookupvar('percona::params::datadir') %>
-target_dir=<%= scope.lookupvar('percona::params::targetdir') %>
+datadir    = <%= @datadir %>
+target_dir = <%= @targetdir %>

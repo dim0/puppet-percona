@@ -1,24 +1,21 @@
-# config/server.pp
-
+# Class: percona::config::server
+#
 class percona::config::server {
   require percona::params
-  $server  = $::percona::params::server
-  $user    = $::percona::params::user
-  $group   = $::percona::params::group
-  $confdir = $::percona::params::confdir
 
-  if $server {
+  if $percona::params::server {
+    $confdir = $percona::params::confdir
+
     File {
-      owner   => $user,
-      group   => $group,
+      owner   => $percona::params::user,
+      group   => $percona::params::group,
       require => Class['percona::install'],
     }
 
     if $confdir {
       file { $confdir:
-        ensure => 'directory';
+        ensure => 'directory',
       }
     }
-
   }
 }

@@ -1,6 +1,4 @@
-#
-# Managed by Puppet
-#
+# Managed by Puppet. Local changes will be overwritten.
 
-deb http://repo.percona.com/apt <%= scope.lookupvar('::lsbdistcodename') %> main
-deb-src http://repo.percona.com/apt <%= scope.lookupvar('::lsbdistcodename') %> main
+deb https://repo.percona.com/apt <%= @facts['os']['distro']['codename'] %> main
+deb-src https://repo.percona.com/apt <%= @facts['os']['distro']['codename'] %> main
